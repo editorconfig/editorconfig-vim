@@ -203,8 +203,7 @@ endfunction
 
 " Return true if \p glob matches \p target_filename
 function! s:matches_filename(config_filename, target_filename, glob)
-"    config_dirname = normpath(dirname(config_filename)).replace(sep, '/')
-    let l:config_dirname = fnamemodify(a:config_filename, ':p:h') . '/'
+    let l:config_dirname = fnamemodify(a:config_filename, ':p:h')
 
     if editorconfig_core#util#is_win()
         " Regardless of whether shellslash is set, make everything slashes
@@ -212,25 +211,15 @@ function! s:matches_filename(config_filename, target_filename, glob)
                 \ tolower(substitute(l:config_dirname, '\v\\', '/', 'g'))
     endif
 
+    let l:config_dirname = substitute(l:config_dirname, '/$', '', '')
     let l:glob = substitute(a:glob, '\v\\([#;])', '\1', 'g')
 
-    " Take account of the path to the editorconfig file.
-    " editorconfig-core-c/src/lib/editorconfig.c says:
-    "  "Pattern would be: /dir/of/editorconfig/file[double_star]/[section] if
-    "   section does not contain '/', or /dir/of/editorconfig/file[section]
-    "   if section starts with a '/', or /dir/of/editorconfig/file/[section] if
-    "   section contains '/' but does not start with '/'."
-
-    if stridx(l:glob, '/') != -1    " contains a slash
-        if l:glob[0] ==# '/'
-            let l:glob = l:glob[1:]     " trim leading slash
-        endif
-" This will be done by fnmatch
-"        let l:glob = l:config_dirname . l:glob
-    else                            " does not contain a slash
-        let l:config_dirname = l:config_dirname[:-2]
-            " Trim trailing slash
-        let l:glob = '**/' . l:glob
+    " Keep the directory separator in the glob so the translator can match
+    " zero directories when a section starts with **/.
+    if stridx(l:glob, '/') == -1
+        let l:glob = '/**/' . l:glob
+    elseif l:glob[0] !=# '/'
+        let l:glob = '/' . l:glob
     endif
 
     if g:editorconfig_core_vimscript_debug

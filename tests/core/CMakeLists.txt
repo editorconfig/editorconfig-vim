@@ -49,5 +49,10 @@ set(EDITORCONFIG_CMD_IS_TARGET FALSE)
 
 add_subdirectory(tests)
 
+new_ec_test(leading_globstar_zero leading_globstar.in b/c.txt "^indent_style=space[ \t\n\r]*$")
+new_ec_test(leading_globstar_multiple leading_globstar.in x/y/b/c.txt "^indent_style=space[ \t\n\r]*$")
+new_ec_test(leading_globstar_wrong_directory leading_globstar.in x/ab/c.txt "^[ \t\n\r]*$")
+new_ec_test(anchored_leading_globstar_zero leading_globstar.in b/c.py "^charset=utf-8[ \t\n\r]*$")
+
 # CTestCustom.cmake contains platform-specific test configuration.
 configure_file(CTestCustom.cmake ${CMAKE_CURRENT_BINARY_DIR} COPYONLY)

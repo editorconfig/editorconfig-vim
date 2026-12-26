@@ -402,7 +402,7 @@ function! editorconfig_core#fnmatch#fnmatchcase(name, path, pattern)
     let [regex, num_groups] = s:cached_translate(a:pattern)
 
     let l:escaped_path = s:re_escape(a:path)
-    let l:regex = '\v' . l:escaped_path . l:regex
+    let l:regex = '\v^' . l:escaped_path . l:regex
 
     if g:editorconfig_core_vimscript_debug
         echom '- fnmatch#fnmatchcase: regex    ' . l:regex
