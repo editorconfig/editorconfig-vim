@@ -581,7 +581,11 @@ function! s:ApplyConfig(bufnr, config) abort
     endif
 
     if s:IsRuleActive('spelling_language', a:config)
-        let &l:spelllang=s:ConvertLanguage(a:config['spelling_language'])
+        let l:spelllang = s:ConvertLanguage(a:config['spelling_language'])
+        " Keep the current value for `unset` and for invalid languages
+        if !empty(l:spelllang)
+            let &l:spelllang = l:spelllang
+        endif
     endif
 
     call editorconfig#ApplyHooks(a:config)
@@ -616,10 +620,11 @@ function! s:ConvertLanguage(language)
     if a:language =~ '^[a-z]\{2}\(-[A-Z]\{2}\)\?$'
         " Convert to vim-style xx_yy
         return tolower(substitute(a:language, "-", "_", ""))
-    elseif g:EditorConfig_verbose
-        echom "'" . a:language . "'' does not match specification for spelling_language. Try 'en' or 'en-GB'"
-        return ""
     endif
+    if a:language !=? 'unset' && g:EditorConfig_verbose
+        echom "'" . a:language . "' does not match specification for spelling_language. Try 'en' or 'en-GB'"
+    endif
+    return ''
 endfunction
 " }}}
 " vim: fdm=marker fdc=3
