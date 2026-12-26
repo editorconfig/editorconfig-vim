@@ -1,0 +1,7 @@
+root = true
+
+[**/b/*.txt]
+indent_style = space
+
+[/**/b/*.py]
+charset = utf-8
