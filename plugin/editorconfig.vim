@@ -300,6 +300,13 @@ function! s:EditorConfigEnable(should_enable)
             autocmd VimEnter,BufNew * call s:UseConfigFiles(1)
         endif
     augroup END
+    if !a:should_enable
+        " Also remove trim-on-write autocmds installed for open buffers,
+        " otherwise they keep trimming after :EditorConfigDisable.
+        augroup editorconfig_trim_trailing_whitespace
+            autocmd!
+        augroup END
+    endif
 endfunction
 
 " }}}2
@@ -591,6 +598,9 @@ endfunction
 
 function! s:TrimTrailingWhitespace() " {{{1
     " Called from within a buffer-specific autocmd, so we can use '%'
+    if getbufvar('%', 'EditorConfig_disable', 0)
+        return
+    endif
     if getbufvar('%', '&modifiable')
         " don't lose user position when trimming trailing whitespace
         let s:view = winsaveview()

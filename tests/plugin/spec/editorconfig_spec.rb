@@ -114,6 +114,32 @@ def test_instance(vim)
         fileencoding: 'latin1'
     end
 
+    it 'disable stops trim_trailing_whitespace' do
+      require 'tmpdir'
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, '.editorconfig'),
+                   "root = true\n\n[*]\ntrim_trailing_whitespace = true\n")
+        file = File.join(dir, 'trim.txt')
+        File.write(file, "hello   \n")
+        begin
+          vim.edit(file)
+          # Global disable must remove the installed trim autocmd.
+          vim.command 'EditorConfigDisable'
+          vim.command 'write'
+          expect(File.read(file)).to eq("hello   \n")
+          # Per-buffer disable set after applying must also stop trimming.
+          vim.command 'EditorConfigEnable'
+          vim.command 'EditorConfigReload'
+          vim.command 'let b:EditorConfig_disable = 1'
+          vim.command 'write'
+          expect(File.read(file)).to eq("hello   \n")
+        ensure
+          vim.command 'EditorConfigEnable'
+          vim.command 'bd!'
+        end
+      end
+    end
+
     # insert_final_newline by PreserveNoEOL tests are omitted, since they are not supported
     if vim.echo("exists('+fixendofline')") == '1'
       it 'with_newline.txt' do
